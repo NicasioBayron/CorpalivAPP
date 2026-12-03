@@ -1,6 +1,5 @@
 package com.example.corpalivapp.viewmodel.validation
 
-import com.example.corpalivapp.data.CatalogoComunas
 import java.time.LocalDate
 
 object DonacionValidator {
@@ -45,7 +44,7 @@ object DonacionValidator {
     }
 
     fun validarComuna(comuna: String): String? {
-        return if (comuna !in CatalogoComunas.comunas) {
+        return if (comuna.isBlank()) {
             "Selecciona una comuna de las sugerencias."
         } else {
             null

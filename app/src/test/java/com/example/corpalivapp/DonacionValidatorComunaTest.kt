@@ -17,12 +17,12 @@ class DonacionValidatorComunaTest {
     }
 
     @Test
-    fun comunaDebePertenecerAlCatalogo() {
+    fun comunaVacia_debeSeleccionarseDesdeLaApi() {
         assertEquals(
             "Selecciona una comuna de las sugerencias.",
-            DonacionValidator.validarComuna("Valparaíso")
+            DonacionValidator.validarComuna("")
         )
-        assertNull(DonacionValidator.validarComuna("Santiago"))
+        assertNull(DonacionValidator.validarComuna("Cualquier comuna devuelta por la API"))
     }
 
     @Test

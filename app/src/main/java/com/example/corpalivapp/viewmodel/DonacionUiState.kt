@@ -1,5 +1,7 @@
 package com.example.corpalivapp.viewmodel
 
+import com.example.corpalivapp.network.dto.ComunaResponse
+import com.example.corpalivapp.network.dto.RegionResponse
 import java.time.LocalDate
 
 data class DonacionUiState(
@@ -19,6 +21,11 @@ data class DonacionUiState(
     val fotoComprobante: String? = null,
     val busquedaComuna: String = "",
     val comuna: String = "",
+    val region: String = "",
+    val regionesDisponibles: List<RegionResponse> = emptyList(),
+    val comunasDisponibles: List<ComunaResponse> = emptyList(),
+    val cargandoUbicaciones: Boolean = false,
+    val errorUbicaciones: String? = null,
     val errorComuna: String? = null,
     val errorFoto: String? = null,
     val esError: Boolean = false,

@@ -12,7 +12,9 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 import java.time.LocalDate
 import java.io.File
-import com.example.corpalivapp.data.CatalogoComunas
+import com.example.corpalivapp.network.dto.ComunaResponse
+import com.example.corpalivapp.network.dto.RegionResponse
+import com.example.corpalivapp.network.repository.CodigoPostalRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -21,8 +23,35 @@ import com.example.corpalivapp.viewmodel.validation.DonacionValidator
 class DonacionViewModel(application: Application): AndroidViewModel(application) {
     private val repositorio = DonacionRepository(application)
     private val networkRepo = DonacionNetworkRepository()
+    private val codigoPostalRepo = CodigoPostalRepository()
     private val _uiState = MutableStateFlow(DonacionUiState())
     val uiState = _uiState.asStateFlow()
+
+    init {
+        cargarRegiones()
+    }
+
+    private fun cargarRegiones() {
+        _uiState.update { it.copy(cargandoUbicaciones = true, errorUbicaciones = null) }
+        viewModelScope.launch {
+            val resultado = codigoPostalRepo.obtenerRegiones()
+            resultado.onSuccess { regiones ->
+                _uiState.update {
+                    it.copy(
+                        regionesDisponibles = regiones.sortedBy(RegionResponse::name),
+                        cargandoUbicaciones = false
+                    )
+                }
+            }.onFailure { error ->
+                _uiState.update {
+                    it.copy(
+                        cargandoUbicaciones = false,
+                        errorUbicaciones = "No se pudieron cargar las regiones. Revisa tu conexión."
+                    )
+                }
+            }
+        }
+    }
 
     fun actualizarNombre(valor: String){
         if (_uiState.value.guardando) return
@@ -155,7 +184,7 @@ class DonacionViewModel(application: Application): AndroidViewModel(application)
             recibirSeguimiento = datos.recibirSeguimiento,
             fotoComprobante = datos.fotoComprobante,
             fechaRegistro = System.currentTimeMillis(),
-            region = CatalogoComunas.REGION,
+            region = datos.region,
             comuna = datos.comuna,
         )
 
@@ -233,14 +262,28 @@ class DonacionViewModel(application: Application): AndroidViewModel(application)
         }
     }
 
-    fun seleccionarComuna(valor: String) {
+    fun seleccionarRegion(region: RegionResponse) {
         if (_uiState.value.guardando) return
-        if (valor !in CatalogoComunas.comunas) return
+        _uiState.update {
+            it.copy(
+                region = region.name,
+                comunasDisponibles = region.communes.sortedBy(ComunaResponse::name),
+                busquedaComuna = "",
+                comuna = "",
+                errorComuna = null,
+                mensaje = null
+            )
+        }
+    }
+
+    fun seleccionarComuna(comuna: ComunaResponse) {
+        if (_uiState.value.guardando) return
+        if (comuna !in _uiState.value.comunasDisponibles) return
 
         _uiState.update {
             it.copy(
-                busquedaComuna = valor,
-                comuna = valor,
+                busquedaComuna = comuna.name,
+                comuna = comuna.name,
                 errorComuna = null,
                 mensaje = null
             )

@@ -8,8 +8,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -29,8 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.core.content.FileProvider
 import java.io.File
-import androidx.compose.animation.AnimatedVisibility
-import com.example.corpalivapp.data.CatalogoComunas
 
 @Composable
 fun DonacionScreen(
@@ -124,77 +121,70 @@ fun DonacionScreen(
             style = MaterialTheme.typography.titleMedium
         )
 
-        Text(
-            text = "${CatalogoComunas.REGION}. " +
-                    "Selecciona una de las ${CatalogoComunas.comunas.size} comuna disponibles"
-        )
+        if (estado.cargandoUbicaciones) {
+            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        }
 
-        OutlinedTextField(
-            value = estado.busquedaComuna,
-            onValueChange = donacionViewModel::actualizarBusquedaComuna,
-            label = { Text("Buscar comuna") },
-            supportingText = {
-                Text(
-                    estado.errorComuna
-                        ?: "Escribe y selecciona una opción de la lista."
-                )
-            },
-            singleLine = true,
-            enabled = !estado.guardando,
-            modifier = Modifier.fillMaxWidth(),
-            isError = estado.errorComuna != null,
-            trailingIcon = { IconoErrorCampo(estado.errorComuna) },
-        )
-
-        AnimatedVisibility(
-            visible = estado.busquedaComuna.isNotBlank() &&
-                    estado.comuna.isBlank()
-        ) {
-            val coincidencias = CatalogoComunas.filtrar(
-                estado.busquedaComuna
+        if (estado.errorUbicaciones != null) {
+            Text(
+                text = estado.errorUbicaciones.orEmpty(),
+                color = MaterialTheme.colorScheme.error
             )
+        }
 
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                border = BorderStroke(
-                    width = 2.dp,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+        var regionMenuAbierto by remember { mutableStateOf(false) }
+        var comunaMenuAbierto by remember { mutableStateOf(false) }
+
+        Box {
+            OutlinedButton(
+                onClick = { regionMenuAbierto = true },
+                enabled = !estado.guardando && estado.regionesDisponibles.isNotEmpty(),
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Column(
-                    modifier = Modifier.padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        text = "Selecciona una comuna",
-                        style = MaterialTheme.typography.titleSmall
-                    )
-
-                    HorizontalDivider()
-
-                    if (coincidencias.isEmpty()) {
-                        Text(
-                            text = "No hay coincidencias en este catálogo.",
-                            modifier = Modifier.padding(vertical = 8.dp)
-                        )
-                    } else {
-                        coincidencias.forEach { comuna ->
-                            TextButton(
-                                onClick = {
-                                    donacionViewModel.seleccionarComuna(comuna)
-                                },
-                                enabled = !estado.guardando,
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(comuna)
-                            }
+                Text(estado.region.ifBlank { "Seleccionar región" })
+            }
+            DropdownMenu(
+                expanded = regionMenuAbierto,
+                onDismissRequest = { regionMenuAbierto = false }
+            ) {
+                estado.regionesDisponibles.forEach { region ->
+                    DropdownMenuItem(
+                        text = { Text(region.name) },
+                        onClick = {
+                            donacionViewModel.seleccionarRegion(region)
+                            regionMenuAbierto = false
                         }
-                    }
+                    )
                 }
             }
+        }
+
+        Box {
+            OutlinedButton(
+                onClick = { comunaMenuAbierto = true },
+                enabled = !estado.guardando && estado.comunasDisponibles.isNotEmpty(),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(estado.comuna.ifBlank { "Seleccionar comuna" })
+            }
+            DropdownMenu(
+                expanded = comunaMenuAbierto,
+                onDismissRequest = { comunaMenuAbierto = false }
+            ) {
+                estado.comunasDisponibles.forEach { comuna ->
+                    DropdownMenuItem(
+                        text = { Text(comuna.name) },
+                        onClick = {
+                            donacionViewModel.seleccionarComuna(comuna)
+                            comunaMenuAbierto = false
+                        }
+                    )
+                }
+            }
+        }
+
+        estado.errorComuna?.let {
+            Text(it, color = MaterialTheme.colorScheme.error)
         }
 
         if (estado.comuna.isNotBlank()) {

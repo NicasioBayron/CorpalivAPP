@@ -105,7 +105,7 @@ El host y los puertos de backend se configuran en [RetrofitConfig.kt](app/src/ma
 
 ## APK y firma
 
-El APK firmado y generado se encuentra aqui:
+El APK firmado y generado se encuentra aqui (darle click a view-raw):
 - [Descargar APK firmado](app/release/app-release.apk)
 
 Por motivos de seguridad el archivo .jks se encuentra fuera del repositorio

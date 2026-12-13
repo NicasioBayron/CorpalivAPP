@@ -209,5 +209,6 @@ fun LoginContenido(
                 color = colorTitulo
             )
         }
+
     }
 }

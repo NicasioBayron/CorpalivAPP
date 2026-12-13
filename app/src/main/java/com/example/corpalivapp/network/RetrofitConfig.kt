@@ -15,14 +15,14 @@ import java.util.concurrent.TimeUnit
  * - Contacto-service → Puerto 8083
  *
  * Configuración de Host:
- * - Host del backend en la red local: "192.168.1.87".
+ * - Host del backend en la red local: "172.20.10.2".
  */
 object RetrofitConfig {
 
     /**
      * Host por defecto del backend en la red local.
      */
-    const val DEFAULT_HOST = "192.168.100.157"
+    const val DEFAULT_HOST = "172.20.10.2"
 
     /**
      * Host actual utilizado para construir las URLs base de Retrofit.
